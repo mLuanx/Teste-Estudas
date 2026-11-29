@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../src/data/questions.ts',import.meta.url),'utf8');
+const mcq=(src.match(/^q\('/gm)||[]).length;const tf=(src.match(/^tf\('/gm)||[]).length;
+const ids=[...src.matchAll(/^(?:q|tf)\('([^']+)'/gm)].map(m=>m[1]);
+const unique=new Set(ids);
+const words=[...src.matchAll(/\{word:'([^']+)'/g)].map(m=>m[1]);
+const errors=[];
+if(mcq<50)errors.push(`Banco MCQ abaixo de 50: ${mcq}`);
+if(tf<10)errors.push(`Banco V/F abaixo de 10: ${tf}`);
+if(unique.size!==ids.length)errors.push('IDs duplicados no banco de questões');
+if(!words.length)errors.push('Banco de palavras vazio');
+if(words.some(w=>!/^[A-Z]+$/.test(w)))errors.push('Palavra com caractere inesperado');
+console.log(`Questões de múltipla escolha: ${mcq}`);console.log(`Afirmações V/F: ${tf}`);console.log(`IDs únicos: ${unique.size}`);console.log(`Palavras-chave: ${words.length}`);
+if(errors.length){console.error(errors.join('\n'));process.exit(1)}console.log('Sanidade do conteúdo: OK');

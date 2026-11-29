@@ -1,0 +1,16 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert.match(app, /sidebar-backdrop[\s\S]*onClick=\{\(\)=>setMobileNav\(false\)\}/, 'toque fora fecha o menu');
+assert.match(app, /screen==='simResult'/, 'há tela de revisão do simulado');
+assert.match(app, /sim-review-wrong/, 'questões erradas recebem classe visual vermelha');
+assert.match(app, /Resposta correta:/, 'revisão mostra o gabarito');
+assert.match(app, /onClick=\{startSim\}>Novo simulado/, 'revisão permite iniciar novo simulado');
+assert.match(app, /simUsedIds/, 'simulados controlam questões já utilizadas');
+assert.match(app, /simAnswered:s\.simAnswered\+simQs\.length/, 'total de questões de simulado é separado');
+assert.match(app, /simCorrect:s\.simCorrect\+hits/, 'acertos de simulado são separados');
+assert.match(app, /simWrong:s\.simWrong\+\(simQs\.length-hits\)/, 'erros de simulado são separados');
+assert.match(app, /document\.title='Eh o estudas'/, 'document.title usa o nome solicitado');
+assert.match(html, /<title>Eh o Estudas<\/title>/, 'title HTML usa o nome do projeto');
+console.log('Simulado, revisão, estatísticas, menu lateral e título: verificações estáticas OK.');
